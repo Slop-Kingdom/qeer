@@ -53,6 +53,35 @@ cargo build --release --locked
 `rust-toolchain.toml` pins the exact compiler and `Cargo.lock` pins every dependency by checksum.
 All dependencies are pure Rust, so there is nothing to install besides the toolchain.
 
+### Install with an AI agent
+
+Paste this to your coding agent:
+
+```text
+Install qeer from https://github.com/Slop-Kingdom/qeer by following the "Steps for agents" section of its README.
+```
+
+**Steps for agents:**
+
+1. If the user runs NixOS, or manages packages with a Nix flake or Home Manager, use Nix and skip the
+   rest. Add the input `qeer.url = "github:Slop-Kingdom/qeer";` and put
+   `inputs.qeer.packages.${pkgs.stdenv.hostPlatform.system}.default` in `environment.systemPackages`
+   (NixOS) or `home.packages` (Home Manager). Show the user the diff and tell them to rebuild. For a
+   one-off install on a machine with Nix but no flake config, run
+   `nix profile install github:Slop-Kingdom/qeer`.
+2. Otherwise pick the release asset for the machine from
+   `https://github.com/Slop-Kingdom/qeer/releases/latest`: `x86_64-unknown-linux-musl` or
+   `aarch64-unknown-linux-musl` for Linux, `aarch64-apple-darwin` or `x86_64-apple-darwin` for macOS,
+   `x86_64-pc-windows-msvc` (a `.zip`) for Windows. Download it together with `SHA256SUMS`.
+3. Check the archive against `SHA256SUMS` (`sha256sum --check --ignore-missing SHA256SUMS`, or
+   `shasum -a 256 -c --ignore-missing SHA256SUMS` on macOS). Stop and tell the user if it does not match.
+4. Extract it. The archive holds one folder with `qeer` (`qeer.exe` on Windows), `LICENSE` and
+   `README.md`. Put the binary in `~/.local/bin` on Linux and macOS, or
+   `%LOCALAPPDATA%\Programs\qeer` on Windows, and make sure that folder is on the user's `PATH`.
+   The Linux binaries are fully static and run on any distribution.
+5. On macOS, if the user agrees, clear the quarantine flag: `xattr -d com.apple.quarantine ~/.local/bin/qeer`.
+6. Run `qeer --version` and show the user the output.
+
 ## Use
 
 | Command | What it does |
