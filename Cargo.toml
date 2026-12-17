@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["crates/qeer-core", "crates/qeer-qr", "crates/qeer"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "0BSD"
+repository = "https://github.com/Slop-Kingdom/qeer"
+rust-version = "1.97"
+
+[workspace.dependencies]
+qeer-core = { path = "crates/qeer-core" }
+qeer-qr = { path = "crates/qeer-qr" }
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize", "parallel"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+blake3 = { version = "1.8", default-features = false, features = ["std", "pure"] }
+brotli = { version = "9.1", default-features = false, features = ["std"] }
+zeroize = { version = "1.9", features = ["std"] }
+getrandom = "0.4"
+unicode-normalization = "0.1"
+qrcode = { version = "0.15", default-features = false }
+rqrr = { version = "0.11", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+flate2 = "1.1"
+clap = { version = "4.6", features = ["derive", "wrap_help"] }
+rpassword = "7.5"
+terminal_size = "0.4"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+opt-level = 3

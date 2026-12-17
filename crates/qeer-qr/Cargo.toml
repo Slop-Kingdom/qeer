@@ -1,0 +1,15 @@
+[package]
+name = "qeer-qr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+qeer-core.workspace = true
+qrcode.workspace = true
+rqrr.workspace = true
+image.workspace = true
+flate2.workspace = true
+unicode-normalization.workspace = true

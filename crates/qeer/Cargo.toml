@@ -1,0 +1,21 @@
+[package]
+name = "qeer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "qeer"
+path = "src/main.rs"
+
+[dependencies]
+qeer-core.workspace = true
+qeer-qr.workspace = true
+clap.workspace = true
+rpassword.workspace = true
+terminal_size.workspace = true
+zeroize.workspace = true
+blake3.workspace = true
+getrandom.workspace = true

@@ -1,0 +1,19 @@
+[package]
+name = "qeer-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+argon2.workspace = true
+chacha20poly1305.workspace = true
+blake3.workspace = true
+brotli.workspace = true
+zeroize.workspace = true
+getrandom.workspace = true
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+blake3.workspace = true
