@@ -36,6 +36,10 @@ nix build github:Slop-Kingdom/qeer#static
 In a NixOS configuration, add the flake as an input and use `inputs.qeer.packages.${system}.default`,
 or the overlay `inputs.qeer.overlays.default`.
 
+Without flakes, `nix-build` in a checkout builds it with your nixpkgs' Rust, or call the derivation
+yourself: `pkgs.callPackage ./nix/package.nix { }`. The flake builds the same derivation with the exact
+compiler from `rust-toolchain.toml`.
+
 **Release binaries**: static builds for Linux (x86_64, aarch64), Windows and macOS are attached to each
 GitHub release together with `SHA256SUMS` and a source tarball that includes every dependency, so it
 builds offline. Only Linux is tested by hand; the others are built and unit-tested in CI.

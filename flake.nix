@@ -30,24 +30,7 @@
           overlays = [ rust-overlay.overlays.default ];
         };
       forAll = f: lib.genAttrs systems (system: f (pkgsFor system));
-      workspace = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).workspace.package;
-      src = lib.fileset.toSource {
-        root = ./.;
-        fileset = lib.fileset.unions [
-          ./Cargo.toml
-          ./Cargo.lock
-          ./crates
-          ./spec
-        ];
-      };
       toolchainFor = pkgs: pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
-      meta = {
-        description = "Encrypt small files into QR codes and read them back";
-        homepage = "https://github.com/Slop-Kingdom/qeer";
-        license = lib.licenses.bsd0;
-        mainProgram = "qeer";
-        platforms = systems;
-      };
       platformFor =
         pkgs:
         let
@@ -57,22 +40,11 @@
           cargo = toolchain;
           rustc = toolchain;
         };
-      packageFor =
-        pkgs:
-        (platformFor pkgs).buildRustPackage {
-          pname = "qeer";
-          inherit (workspace) version;
-          inherit src meta;
-          cargoLock.lockFile = ./Cargo.lock;
-          cargoBuildFlags = [
-            "--package"
-            "qeer"
-          ];
-          cargoTestFlags = [ "--workspace" ];
-        };
+      packageFor = pkgs: pkgs.callPackage ./nix/package.nix { rustPlatform = platformFor pkgs; };
       staticFor =
         pkgs:
         let
+          base = packageFor pkgs;
           target = pkgs.pkgsStatic.stdenv.hostPlatform.rust.rustcTarget;
           toolchain = (toolchainFor pkgs).override { targets = [ target ]; };
           rustPlatform = pkgs.makeRustPlatform {
@@ -82,9 +54,12 @@
         in
         pkgs.stdenv.mkDerivation {
           pname = "qeer-static";
-          inherit (workspace) version;
-          inherit src meta;
-          cargoDeps = rustPlatform.importCargoLock { lockFile = ./Cargo.lock; };
+          inherit (base)
+            version
+            src
+            cargoDeps
+            meta
+            ;
           nativeBuildInputs = [
             rustPlatform.cargoSetupHook
             toolchain
@@ -121,6 +96,10 @@
       overlays.default = final: prev: {
         qeer = self.packages.${final.stdenv.hostPlatform.system}.default;
       };
+
+      checks = forAll (pkgs: {
+        nixpkgs-rust = pkgs.callPackage ./nix/package.nix { };
+      });
 
       devShells = forAll (pkgs: {
         default = pkgs.mkShell { packages = [ (toolchainFor pkgs) ]; };
