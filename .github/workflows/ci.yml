@@ -31,3 +31,5 @@ jobs:
       - uses: cachix/install-nix-action@v31
       - run: nix build .#${{ matrix.package }} --print-build-logs
       - run: ./result/bin/qeer --version
+      - if: matrix.package == 'static'
+        run: file -L ./result/bin/qeer | tee /dev/stderr | grep -Eq 'static(-pie)? linked'

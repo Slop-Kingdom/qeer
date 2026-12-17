@@ -41,44 +41,64 @@
         ];
       };
       toolchainFor = pkgs: pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
-      build =
-        {
-          pkgs,
-          target ? pkgs,
-          extraTargets ? [ ],
-        }:
+      meta = {
+        description = "Encrypt small files into QR codes and read them back";
+        homepage = "https://github.com/Slop-Kingdom/qeer";
+        license = lib.licenses.bsd0;
+        mainProgram = "qeer";
+        platforms = systems;
+      };
+      platformFor =
+        pkgs:
         let
-          toolchain = (toolchainFor pkgs).override { targets = extraTargets; };
-          rustPlatform = target.makeRustPlatform {
-            cargo = toolchain;
-            rustc = toolchain;
-          };
+          toolchain = toolchainFor pkgs;
         in
-        rustPlatform.buildRustPackage {
+        pkgs.makeRustPlatform {
+          cargo = toolchain;
+          rustc = toolchain;
+        };
+      packageFor =
+        pkgs:
+        (platformFor pkgs).buildRustPackage {
           pname = "qeer";
           inherit (workspace) version;
-          inherit src;
+          inherit src meta;
           cargoLock.lockFile = ./Cargo.lock;
           cargoBuildFlags = [
             "--package"
             "qeer"
           ];
           cargoTestFlags = [ "--workspace" ];
-          meta = {
-            description = "Encrypt small files into QR codes and read them back";
-            homepage = "https://github.com/Slop-Kingdom/qeer";
-            license = lib.licenses.bsd0;
-            mainProgram = "qeer";
-            platforms = systems;
-          };
         };
-      packageFor = pkgs: build { inherit pkgs; };
       staticFor =
         pkgs:
-        build {
-          inherit pkgs;
-          target = pkgs.pkgsStatic;
-          extraTargets = [ pkgs.pkgsStatic.stdenv.hostPlatform.rust.rustcTarget ];
+        let
+          target = pkgs.pkgsStatic.stdenv.hostPlatform.rust.rustcTarget;
+          toolchain = (toolchainFor pkgs).override { targets = [ target ]; };
+          rustPlatform = pkgs.makeRustPlatform {
+            cargo = toolchain;
+            rustc = toolchain;
+          };
+        in
+        pkgs.stdenv.mkDerivation {
+          pname = "qeer-static";
+          inherit (workspace) version;
+          inherit src meta;
+          cargoDeps = rustPlatform.importCargoLock { lockFile = ./Cargo.lock; };
+          nativeBuildInputs = [
+            rustPlatform.cargoSetupHook
+            toolchain
+          ];
+          buildPhase = ''
+            runHook preBuild
+            cargo build --release --frozen --package qeer --target ${target}
+            runHook postBuild
+          '';
+          installPhase = ''
+            runHook preInstall
+            install -Dm755 target/${target}/release/qeer $out/bin/qeer
+            runHook postInstall
+          '';
         };
     in
     {
